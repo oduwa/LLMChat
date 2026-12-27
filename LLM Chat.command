@@ -4,7 +4,11 @@
 
 PYTHON="$HOME/opt/anaconda3/envs/llm_chat_env/bin/python"
 
-cd "$(dirname "$0")" || exit 1
+HERE="$(cd "$(dirname "$0")" && pwd)" || exit 1
+case "$HERE" in
+    *.app/Contents/Resources) cd "$HOME" || exit 1 ;;  # started by LLM Chat.app
+    *) cd "$HERE" || exit 1 ;;
+esac
 clear
 
 if [ ! -x "$PYTHON" ]; then
@@ -12,7 +16,7 @@ if [ ! -x "$PYTHON" ]; then
     echo "  $PYTHON"
     status=1
 else
-    "$PYTHON" chat.py "$@"
+    "$PYTHON" "$HERE/chat.py" "$@"
     status=$?
 fi
 

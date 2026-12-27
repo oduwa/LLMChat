@@ -4,7 +4,7 @@ A terminal chatbot that runs a vision-capable language model entirely on your Ma
 
 ## Quick start
 
-Double-click **LLM Chat.command**, or run it from a terminal in this folder:
+Double-click **LLM Chat.app** or **LLM Chat.command**, or run it from a terminal in this folder:
 
 ```bash
 conda activate llm_chat_env
@@ -18,6 +18,8 @@ You> /image input1.jpg
 Attached to your next message: input1.jpg
 You> What is this person holding?
 ```
+
+If you started **LLM Chat.app**, drag the image in after typing `/image ` instead: the app starts in your home folder, so it won't find `input1.jpg` by name alone.
 
 The first run downloads about 3.4 GB of model files. To set it up on another Mac, see [Installation](#installation).
 
@@ -183,12 +185,33 @@ Then start the app as shown in [Quick start](#quick-start).
 
 **LLM Chat.command** expects the environment at `~/opt/anaconda3/envs/llm_chat_env`. If yours is elsewhere, change the `PYTHON` line near the top of the file. Keep it in the same folder as `chat.py`; to start it from somewhere else, make an alias.
 
+## Building the app
+
+`build_app.sh` creates and signs **LLM Chat.app**, using `logo.png` as its icon:
+
+```bash
+./build_app.sh                          # build it in this folder
+./build_app.sh --output /Applications   # build it in Applications
+./build_app.sh --help                   # list the options
+```
+
+Then double-click the app. It opens a Terminal window and starts the chatbot there.
+
+- **Rebuild after changes.** The app contains its own copies of `chat.py` and `LLM Chat.command`, so run the script again after changing either of them or the logo. It takes about a second and replaces the previous version.
+- **Use a square PNG for the logo**, at least 1024 x 1024 pixels. A logo that isn't square gets transparent padding, or black bars if the image has no transparency.
+- **It can be moved anywhere on this Mac**, but it still needs the `llm_chat_env` environment described above. If you change the `PYTHON` line in `LLM Chat.command`, rebuild the app.
+- **It starts in your home folder**, so give `/image` a full path or one starting with `~`, such as `/image ~/Desktop/photo.jpg`, or drag the file in.
+- **The signature is for this Mac only.** By default it's an ad hoc signature, which needs no certificate. To use a certificate from your keychain, add `--identity "NAME"`; `security find-identity -v -p codesigning` lists the ones you have. An Apple Development certificate puts your name in the app and doesn't prevent warnings on other Macs. Other people can only open the app without security warnings if it's signed with a Developer ID certificate and notarized by Apple, which this script doesn't do.
+
 ## Files
 
 | File | Purpose |
 |---|---|
 | `chat.py` | The chatbot |
 | `LLM Chat.command` | Starts the chatbot when double-clicked |
+| `LLM Chat.app` | The same, as an app with its own icon; made by `build_app.sh` |
+| `build_app.sh` | Builds and signs the app |
+| `logo.png` | The app's icon |
 | `requirements.txt` | Package versions for recreating `llm_chat_env` |
 | `notebook.ipynb` | A demo of running the same model from Python |
 | `input1.jpg` | Sample image |
